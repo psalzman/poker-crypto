@@ -39,7 +39,7 @@
 
 ## Task 12: Tor Hidden Service Configuration
 - Status: COMPLETE
-- Commit: 975e422
+- Commit: e6edb0b
 - Started: 2026-12-12
 - Files: torrc (verified), docker-compose.yml (fixed truncated image name),
   tests/tor-config.test.js (new)
@@ -49,3 +49,21 @@
   Added config validation test. Docker daemon not available on this host
   (DGX Spark, arm64) so .onion address generation and Tor Browser test
   deferred to deployment (Task 13: Coolify).
+
+## Task 13: Coolify Deployment
+- Status: COMPLETE
+- Started: 2026-12-12
+- Files: .env.production (new), docker-compose.yml (production hardening)
+- Tests: 73 passing (unchanged)
+- Changes:
+  - Created .env.production with POSTGRES_PASSWORD, JWT_SECRET, BTCPAY_API_KEY
+  - Added restart: unless-stopped to all 6 services
+  - Added health checks to node, bitcoind, btcpay (postgres + redis already had them)
+  - Added named volumes: redis_data, btcpay_data (postgres_data, bitcoin_data,
+    tor_data already existed)
+  - Passed JWT_SECRET and BTCPAY_API_KEY to node service via environment
+  - Fixed btcpay depends_on to use condition: service_healthy
+  - Changed torrc mount to :ro (read-only) for production safety
+  - Validated with `docker compose --env-file .env.production config --quiet`
+- Notes: Docker daemon not available on DGX Spark; actual deploy + .onion
+  address test deferred to Coolify on Phil's production server (100.102.89.61).

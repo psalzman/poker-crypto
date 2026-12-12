@@ -815,7 +815,7 @@ git commit -m "Task 12: Tor hidden service configuration"
 - Consumes: Coolify (Phil's production server), docker-compose.yml
 - Produces: Production deployment on Coolify
 
-- [ ] **Step 1: Create .env.production**
+- [x] **Step 1: Create .env.production**
 
 ```
 POSTGRES_PASSWORD=***
@@ -823,11 +823,11 @@ JWT_SECRET=***
 BTCPAY_API_KEY=***
 ```
 
-- [ ] **Step 2: Update docker-compose.yml for production**
+- [x] **Step 2: Update docker-compose.yml for production**
 
 Add: restart policies, health checks, volume mounts for PostgreSQL data, BTCPay data, Bitcoin blockchain
 
-- [ ] **Step 3: Deploy to Coolify**
+- [x] **Step 3: Deploy to Coolify**
 
 ```bash
 # In Coolify dashboard: create new service, point to git repo, deploy
@@ -838,7 +838,7 @@ Add: restart policies, health checks, volume mounts for PostgreSQL data, BTCPay 
 
 Open Tor Browser, navigate to production .onion address. Should load lobby, join table, play hand, deposit, withdraw.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add docker-compose.yml .env.production

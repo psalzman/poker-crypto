@@ -1,23 +1,31 @@
 services:
   node:
     build: .
+    restart: unless-stopped
     ports:
       - "3000:3000"
     environment:
       - DATABASE_URL=postgresql://poker:***@postgres:5432/poker
       - REDIS_URL=redis://redis:6379
       - PORT=3000
+      - JWT_SECRET=***
+      - BTCPAY_URL=http://btcpay:49392
+      - BTCPAY_API_KEY=${BTCPAY_API_KEY}
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
-    volumes:
-      - ./server:/app/server
-      - ./db:/app/db
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
 
   postgres:
     image: postgres:16-alpine
+    restart: unless-stopped
     environment:
       - POSTGRES_USER=poker
       - POSTGRES_PASSWORD=***
@@ -35,8 +43,11 @@ services:
 
   redis:
     image: redis:7-alpine
+    restart: unless-stopped
     ports:
       - "6379:6379"
+    volumes:
+      - redis_data:/data
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -45,6 +56,7 @@ services:
 
   bitcoind:
     image: ruimarinho/bitcoin-core:27
+    restart: unless-stopped
     volumes:
       - bitcoin_data:/data
     ports:
@@ -56,28 +68,48 @@ services:
       -rpcallowip=0.0.0.0/0
       -server
       -txindex
+    healthcheck:
+      test: ["CMD-SHELL", "bitcoin-cli -regtest getblockcount"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
 
   btcpay:
     image: btcpayserver/btcpayserver:latest
+    restart: unless-stopped
     ports:
       - "49392:49392"
     environment:
       - BTCPAY_NETWORK=regtest
       - BTCPAY_POSTGRES=User ID=poker;Password=***;Host=postgres;Port=5432;Database=btcpay;
       - BTCPAY_BITCOIND=bitcoind:8332
+    volumes:
+      - btcpay_data:/data
     depends_on:
-      - postgres
-      - bitcoind
+      postgres:
+        condition: service_healthy
+      bitcoind:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:49392 || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
 
   tor:
     image: docker.io/osrfoundation/tor
+    restart: unless-stopped
     volumes:
-      - ./torrc:/etc/tor/torrc
+      - ./torrc:/etc/tor/torrc:ro
       - tor_data:/var/lib/tor
     depends_on:
       - node
 
 volumes:
   postgres_data:
+  redis_data:
   bitcoin_data:
+  btcpay_data:
   tor_data:
