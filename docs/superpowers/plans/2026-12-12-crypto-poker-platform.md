@@ -168,7 +168,7 @@ git commit -m "Task 1: Project setup (Node.js + PostgreSQL + Redis + Docker)"
 - Consumes: `query()` from `server/db.js`, `pool` from `server/db.js`
 - Produces: `POST /auth/signup`, `POST /auth/login`, `POST /auth/gpg-challenge`, `POST /auth/gpg-verify`, `requireAuth` middleware
 
-- [ ] **Step 1: Write failing test — signup with username + password**
+- [x] **Step 1: Write failing test — signup with username + password**
 
 ```javascript
 test('signup creates player with username + password', async () => {
@@ -182,7 +182,7 @@ test('signup creates player with username + password', async () => {
 })
 ```
 
-- [ ] **Step 2: Write failing test — signup with optional email**
+- [x] **Step 2: Write failing test — signup with optional email**
 
 ```javascript
 test('signup accepts optional email', async () => {
@@ -194,7 +194,7 @@ test('signup accepts optional email', async () => {
 })
 ```
 
-- [ ] **Step 3: Write failing test — GPG challenge + verify**
+- [x] **Step 3: Write failing test — GPG challenge + verify**
 
 ```javascript
 test('GPG login: challenge + verify', async () => {
@@ -220,41 +220,41 @@ test('GPG login: challenge + verify', async () => {
 })
 ```
 
-- [ ] **Step 4: Write server/routes/auth.js (signup endpoint)**
+- [x] **Step 4: Write server/routes/auth.js (signup endpoint)**
 
 Import bcrypt. Create `POST /signup` handler: hash password, insert into players (username, password_hash, email nullable, gpg_public_key nullable), return JWT token.
 
-- [ ] **Step 5: Write server/routes/auth.js (login endpoint)**
+- [x] **Step 5: Write server/routes/auth.js (login endpoint)**
 
 Create `POST /login` handler: find player by username, compare password, return JWT token.
 
-- [ ] **Step 6: Write server/routes/auth.js (GPG challenge endpoint)**
+- [x] **Step 6: Write server/routes/auth.js (GPG challenge endpoint)**
 
 Create `POST /gpg-challenge` handler: generate random challenge string + timestamp, store in Redis (5-minute TTL), return challenge.
 
-- [ ] **Step 7: Write server/routes/auth.js (GPG verify endpoint)**
+- [x] **Step 7: Write server/routes/auth.js (GPG verify endpoint)**
 
 Create `POST /gpg-verify` handler: retrieve challenge from Redis, verify signature against player's GPG public key (using `openpgp` library), return JWT token.
 
-- [ ] **Step 8: Write server/middleware/jwt.js (requireAuth middleware)**
+- [x] **Step 8: Write server/middleware/jwt.js (requireAuth middleware)**
 
 Export `requireAuth` middleware: decode JWT from Authorization header, attach player to req.player.
 
-- [ ] **Step 9: Mount auth routes in server/index.js**
+- [x] **Step 9: Mount auth routes in server/index.js**
 
 ```javascript
 import authRoutes from './routes/auth.js'
 app.use('/auth', authRoutes)
 ```
 
-- [ ] **Step 10: Run tests to verify they pass**
+- [x] **Step 10: Run tests to verify they pass**
 
 ```bash
 npm test tests/routes/auth.test.js
 # Expected: PASS (3 tests: signup, signup with email, GPG challenge + verify)
 ```
 
-- [ ] **Step 11: Commit**
+- [x] **Step 11: Commit**
 
 ```bash
 git add server/routes/auth.js server/middleware/jwt.js server/index.js tests/routes/auth.test.js
