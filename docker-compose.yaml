@@ -99,7 +99,7 @@ services:
       start_period: 60s
 
   tor:
-    image: docker.io/osrfoundation/tor
+    image: dperson/torproxy
     restart: unless-stopped
     volumes:
       - ./torrc:/etc/tor/torrc:ro
