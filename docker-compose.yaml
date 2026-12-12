@@ -103,6 +103,8 @@ services:
     restart: unless-stopped
     volumes:
       - tor_data:/var/lib/tor
+    environment:
+      - TOR_HIDDEN_SERVICE=80 node:3000
     depends_on:
       - node
 
