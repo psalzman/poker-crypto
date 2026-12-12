@@ -62,7 +62,7 @@ services:
     volumes:
       - bitcoin_data:/home/bitcoin/.bitcoin
     ports:
-      - "8333:8333"
+      - "18443:18443"
       - "18444:18444"
     command: >
       -regtest
@@ -89,7 +89,7 @@ services:
     environment:
       - NBXPLORER_NETWORK=regtest
       - NBXPLORER_BIND=0.0.0.0:24446
-      - NBXPLORER_BTCRPCURL=http://bitcoind:8332/
+      - NBXPLORER_BTCRPCURL=http://bitcoind:18443/
       - NBXPLORER_BTCRPCUSER=poker
       - NBXPLORER_BTCRPCPASSWORD=***
       - NBXPLORER_BTCNODEENDPOINT=bitcoind:18444
@@ -117,7 +117,9 @@ services:
     environment:
       - BTCPAY_NETWORK=regtest
       - BTCPAY_POSTGRES=User ID=poker;Password=***;Host=postgres;Port=5432;Database=btcpay;
-      - BTCPAY_BITCOIND=bitcoind:8332
+      - BTCPAY_BTCRPCURL=http://bitcoind:18443/
+      - BTCPAY_BTCRPCUSER=poker
+      - BTCPAY_BTCRPCPASSWORD=***
       - BTCPAY_BTCEXPLORERURL=http://nbxplorer:24446/
     volumes:
       - btcpay_data:/data
