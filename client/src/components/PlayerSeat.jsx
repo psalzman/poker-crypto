@@ -27,6 +27,7 @@ export default function PlayerSeat({
   isFolded = false,
   isAllIn = false,
   isOwner = false,    // seat belongs to logged-in player (show cards)
+  isBot = false,      // AI bot seat (show cards when revealed)
   timer = null,       // seconds remaining
   bet = 0,
 }) {
@@ -47,7 +48,7 @@ export default function PlayerSeat({
         Stack: ${stack}
         {bet > 0 && <span style={{ marginLeft: '0.5rem', color: '#ffd93d' }}> (Bet: ${bet})</span>}
       </div>
-      {(isOwner || isAllIn || isFolded) && cards.length > 0 && (
+      {(isOwner || isAllIn || isFolded || isBot) && cards.length > 0 && (
         <div className="seat-cards">
           {cards.map((card, i) => (
             <div key={i} className={`card ${cardColor(card)}`}>
@@ -56,7 +57,7 @@ export default function PlayerSeat({
           ))}
         </div>
       )}
-      {!isOwner && cards.length > 0 && !isAllIn && !isFolded && (
+      {!isOwner && !isBot && cards.length > 0 && !isAllIn && !isFolded && (
         <div className="seat-cards">
           {cards.map((_, i) => (
             <div key={i} className="card hidden">🂠</div>
@@ -66,7 +67,9 @@ export default function PlayerSeat({
       {isFolded && <div className="seat-status">Folded</div>}
       {isAllIn && <div className="seat-status">All In</div>}
       {isActive && !isFolded && !isAllIn && (
-        <div className="seat-status" style={{ color: '#64ffda' }}>Your Turn</div>
+        <div className="seat-status" style={{ color: '#64ffda' }}>
+          {isBot ? 'Thinking…' : 'Your Turn'}
+        </div>
       )}
     </div>
   );

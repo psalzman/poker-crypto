@@ -8,7 +8,7 @@ import authRoutes from './routes/auth.js';
 import walletRoutes, { webhookRouter } from './routes/wallet.js';
 import playerRoutes from './routes/player.js';
 import { requireAuth } from './middleware/jwt.js';
-import { setupSocket } from './socket.js';
+import { setupSocket, listTables } from './socket.js';
 import { runMigrations } from './db.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -67,6 +67,11 @@ app.use('/player', requireAuth, playerRoutes);
 // Mount webhook routes (no auth - BTCPay calls them)
 app.use('/webhooks', webhookRouter);
 
+// Lobby: real table states (no auth required)
+app.get('/lobby', (req, res) => {
+  res.json({ tables: listTables() });
+});
+
 // Serve React frontend (built Vite app)
 const clientDist = join(__dirname, '..', 'client', 'dist');
 app.use(express.static(clientDist));
@@ -76,7 +81,8 @@ app.use((req, res, next) => {
   // Skip API routes and socket.io
   if (req.path.startsWith('/auth') || req.path.startsWith('/wallet') ||
       req.path.startsWith('/player') || req.path.startsWith('/webhooks') ||
-      req.path.startsWith('/socket.io') || req.path === '/health') {
+      req.path.startsWith('/lobby') || req.path.startsWith('/socket.io') ||
+      req.path === '/health') {
     return next();
   }
   res.sendFile(join(clientDist, 'index.html'));

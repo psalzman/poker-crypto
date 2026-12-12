@@ -30,6 +30,8 @@ export default function PokerTable({ player }) {
   const [connected, setConnected] = useState(false);
   const [timer, setTimer] = useState(60);
   const [joined, setJoined] = useState(false);
+  const [botThinking, setBotThinking] = useState(null); // playerId of bot on turn
+  const [joinedBotTable, setJoinedBotTable] = useState(false);
 
   // Timer countdown
   useEffect(() => {
@@ -45,12 +47,29 @@ export default function PokerTable({ player }) {
   useEffect(() => {
     const socket = getSocket();
 
-    socket.on('connect', () => {
-      setConnected(true);
-      if (player && !joined) {
+    // A bot-table URL: server seats us as the human automatically
+    const isBotTable = tableId && tableId.startsWith('bot-table-');
+
+    function doJoin() {
+      if (isBotTable) {
+        if (!joinedBotTable) {
+          socket.emit('join-bot-table', {
+            playerId: player?.id,
+            numBots: 1,
+            smallBlind: 10,
+            bigBlind: 20,
+            stack: 1000
+          });
+        }
+      } else if (player && !joined) {
         joinTable(tableId, player.id, 1000);
         setJoined(true);
       }
+    }
+
+    socket.on('connect', () => {
+      setConnected(true);
+      doJoin();
     });
 
     socket.on('disconnect', () => setConnected(false));
@@ -59,23 +78,36 @@ export default function PokerTable({ player }) {
       setTableState(state);
     });
 
+    // Track which bot is acting so we can show "Bot is thinking..."
+    socket.on('bot-action', ({ playerId }) => {
+      setBotThinking(playerId);
+      setTimeout(() => setBotThinking(null), 1500);
+    });
+
+    socket.on('joined-bot-table', ({ tableId: newTableId }) => {
+      setJoinedBotTable(true);
+      if (newTableId !== tableId) {
+        // Navigate to the actual bot table id
+        navigate(`/table/${newTableId}`, { replace: true });
+      }
+    });
+
     if (socket.connected) {
       setConnected(true);
-      if (player && !joined) {
-        joinTable(tableId, player.id, 1000);
-        setJoined(true);
-      }
+      doJoin();
     }
 
     return () => {
       socket.off('connect');
       socket.off('disconnect');
       socket.off('table-state');
+      socket.off('bot-action');
+      socket.off('joined-bot-table');
       if (joined) {
         leaveTable(tableId);
       }
     };
-  }, [tableId, player?.id, joined]);
+  }, [tableId, player?.id, joined, joinedBotTable]);
 
   const handleAction = useCallback((action, amount) => {
     sendAction(tableId, action, amount);
@@ -153,13 +185,20 @@ export default function PokerTable({ player }) {
           <PlayerSeat
             key={seat.playerId || idx}
             playerId={seat.playerId}
-            playerName={seat.playerId === player?.id ? player.username : `Player ${seat.playerId}`}
+            playerName={
+              seat.isBot
+                ? seat.playerId.replace('bot-', 'Bot ').replace(/-/g, ' ')
+                : seat.playerId === player?.id
+                  ? player.username
+                  : `Player ${seat.playerId}`
+            }
             stack={seat.stack || 0}
             cards={seat.cards || []}
             isActive={seat.playerId === currentTurn || seat.playerId === currentPlayer}
             isFolded={seat.folded || false}
             isAllIn={seat.allIn || false}
             isOwner={seat.playerId === player?.id}
+            isBot={seat.isBot || false}
             timer={timer}
             bet={seat.bet || 0}
           />
@@ -174,6 +213,13 @@ export default function PokerTable({ player }) {
           />
         ))}
       </div>
+
+      {/* Bot thinking indicator */}
+      {botThinking && (
+        <div style={{ textAlign: 'center', marginTop: '0.75rem', color: '#ffd93d', fontSize: '1rem' }}>
+          {botThinking.replace('bot-', 'Bot ').replace(/-/g, ' ')} is thinking…
+        </div>
+      )}
 
       {/* Betting Controls */}
       {gameState === 'playing' && (

@@ -59,6 +59,38 @@ export function startGame(tableId) {
 }
 
 /**
+ * Create a new table with configurable blinds.
+ * Server responds with 'table-created' { tableId }.
+ */
+export function createTable(smallBlind, bigBlind) {
+  const s = getSocket();
+  s.emit('create-table', { smallBlind, bigBlind });
+}
+
+/**
+ * Join a bot table: 1 human + N bots.
+ * Server responds with 'joined-bot-table' { tableId, humanId }.
+ */
+export function joinBotTable(opts = {}) {
+  const s = getSocket();
+  s.emit('join-bot-table', {
+    playerId: opts.playerId || null,
+    numBots: opts.numBots || 1,
+    smallBlind: opts.smallBlind || 10,
+    bigBlind: opts.bigBlind || 20,
+    stack: opts.stack || 1000
+  });
+}
+
+/**
+ * Start a bot game at a table (bots auto-play).
+ */
+export function startBotGame(tableId) {
+  const s = getSocket();
+  s.emit('start-bot-game', { tableId });
+}
+
+/**
  * Send a chat message.
  */
 export function sendChat(tableId, message) {
@@ -76,4 +108,4 @@ export function disconnectSocket() {
   }
 }
 
-export default { getSocket, joinTable, leaveTable, sendAction, startGame, sendChat, disconnectSocket };
+export default { getSocket, joinTable, leaveTable, sendAction, startGame, createTable, joinBotTable, startBotGame, sendChat, disconnectSocket };

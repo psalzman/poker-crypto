@@ -28,7 +28,9 @@ describe('Tor hidden service configuration', () => {
 
   test('tor service mounts torrc and tor-data volume', () => {
     const content = readFileSync(resolve(ROOT, 'docker-compose.yaml'), 'utf8');
-    expect(content).toMatch(/TOR_HIDDEN_SERVICE/);
+    // tor service uses SERVICE env (dperson/torproxy convention) since the
+    // TOR_HIDDEN_SERVICE refactor (commit 4029385)
+    expect(content).toMatch(/SERVICE=80;node:3000/);
     expect(content).toMatch(/tor_data:\/var\/lib\/tor/);
   });
 
