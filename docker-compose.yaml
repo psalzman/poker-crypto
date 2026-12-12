@@ -102,7 +102,6 @@ services:
     image: dperson/torproxy
     restart: unless-stopped
     volumes:
-      - ./torrc:/etc/tor/torrc:ro
       - tor_data:/var/lib/tor
     depends_on:
       - node
