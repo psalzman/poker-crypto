@@ -3,6 +3,7 @@ import { createServer } from 'http';
 import { Server } from 'socket.io';
 import authRoutes from './routes/auth.js';
 import walletRoutes, { webhookRouter } from './routes/wallet.js';
+import playerRoutes from './routes/player.js';
 import { requireAuth } from './middleware/jwt.js';
 import { setupSocket } from './socket.js';
 
@@ -18,6 +19,9 @@ app.use('/auth', authRoutes);
 
 // Mount wallet routes (require auth)
 app.use('/wallet', requireAuth, walletRoutes);
+
+// Mount player routes (require auth)
+app.use('/player', requireAuth, playerRoutes);
 
 // Mount webhook routes (no auth - BTCPay calls them)
 app.use('/webhooks', webhookRouter);

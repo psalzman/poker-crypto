@@ -1,5 +1,5 @@
 // tests/poker/table.test.js
-import { describe, test, expect } from 'vitest';
+import { describe, test, expect, vi } from 'vitest';
 import { Table } from '../../server/poker/table.js';
 
 describe('Table — constructor', () => {
@@ -94,6 +94,60 @@ describe('Table — handleAction', () => {
 
     // Should not throw even though 'charlie' isn't seated
     table.handleAction('charlie', 'fold');
+  });
+});
+
+// tests/poker/table.test.js (appended — Task 10 hand history wiring)
+
+describe('Table — hand history wiring (Task 10)', () => {
+  test('startGame gives the engine tableId, playerIds, and dbQuery', () => {
+    const dbQuery = vi.fn().mockResolvedValue({ rows: [{ id: 1 }] });
+    const table = new Table('t-hh', 10, 20);
+    table.dbQuery = dbQuery;
+    table.addPlayer('alice', 1000);
+    table.addPlayer('bob', 2000);
+    table.startGame();
+
+    expect(table.engine).toBeDefined();
+    expect(table.engine.tableId).toBe('t-hh');
+    expect(table.engine.dbQuery).toBe(dbQuery);
+    expect(table.engine.playerIds).toEqual(['alice', 'bob']);
+  });
+
+  test('endHand saves a hand_history row for each seated player', async () => {
+    const dbQuery = vi.fn().mockResolvedValue({ rows: [{ id: 7 }] });
+    const table = new Table('t-hh2', 10, 20);
+    table.dbQuery = dbQuery;
+    table.addPlayer('alice', 1000);
+    table.addPlayer('bob', 2000);
+    table.startGame();
+
+    // Play to showdown
+    table.engine.playerAction(1, 'call', 20);
+    table.engine.playerAction(2, 'call', 20);
+    table.engine.nextRound();
+    table.engine.nextRound();
+    table.engine.nextRound();
+
+    const history = await table.endHand();
+
+    expect(history).toHaveLength(2); // one row per seated player
+    expect(dbQuery).toHaveBeenCalledTimes(2);
+    const [sql] = dbQuery.mock.calls[0];
+    expect(sql).toContain('INSERT INTO hand_history');
+    // Each row carries the table id
+    expect(dbQuery.mock.calls[0][1][1]).toBe('t-hh2');
+    expect(dbQuery.mock.calls[1][1][1]).toBe('t-hh2');
+  });
+
+  test('endHand with no dbQuery saves nothing and does not throw', async () => {
+    const table = new Table('t-hh3', 10, 20);
+    table.addPlayer('alice', 1000);
+    table.addPlayer('bob', 2000);
+    table.startGame();
+
+    const history = await table.endHand();
+    expect(history).toEqual([]);
   });
 });
 

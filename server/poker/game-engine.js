@@ -1,13 +1,28 @@
 // server/poker/game-engine.js
-import { createDeck, shuffleDeck } from './deck.js';
+import crypto from 'crypto';
+import { createDeck, shuffleDeck, hashSeed } from './deck.js';
 import { evaluateHand } from './hand-evaluator.js';
 import { calculateRake } from './rake.js';
 
 export class GameEngine {
-  constructor(numPlayers, smallBlind, bigBlind) {
+  constructor(numPlayers, smallBlind, bigBlind, options = {}) {
     this.numPlayers = numPlayers;
     this.smallBlind = smallBlind;
     this.bigBlind = bigBlind;
+
+    // Provably fair seeds + persistence (Task 10).
+    // dbQuery: async (sql, params) => { rows } — injected so tests can mock.
+    // tableId: logical table identifier for hand_history rows.
+    // playerIds: db player ids, 1-indexed (playerIds[0] ↔ engine seat 1).
+    this.dbQuery = options.dbQuery || null;
+    this.tableId = options.tableId || null;
+    this.playerIds = options.playerIds || null;
+
+    // Provably fair state (set in startHand)
+    this.serverSeed = null;
+    this.clientSeed = null;
+    this.nonce = 0;
+    this.handNumber = 0;
 
     // Player state: id, stack, cards, folded, allIn, currentBet, roundContribution
     // Players are 1-indexed (player IDs 1..numPlayers)
@@ -30,13 +45,25 @@ export class GameEngine {
     this.deck = [];
   }
 
-  startHand() {
+  startHand(seeds = {}) {
     // Reset state
     this.communityCards = [];
     this.currentRound = 'preflop';
     this.pot = 0;
+    this.handNumber += 1;
+
+    // Provably fair seeds: use provided ones (tests, or client-provided
+    // client_seed), otherwise generate. Nonce is always engine-driven.
+    this.serverSeed = seeds.serverSeed !== undefined
+      ? seeds.serverSeed
+      : crypto.randomBytes(32).toString('hex');
+    this.clientSeed = seeds.clientSeed !== undefined
+      ? seeds.clientSeed
+      : crypto.randomBytes(16).toString('hex');
+    this.nonce = seeds.nonce !== undefined ? seeds.nonce : this.handNumber;
+
     this.deck = createDeck();
-    this.deck = shuffleDeck(this.deck, 'server', 'client', 1);
+    this.deck = shuffleDeck(this.deck, this.serverSeed, this.clientSeed, this.nonce);
 
     // Reset player state and restore stacks for a fresh hand
     for (const p of Object.values(this.players)) {
@@ -167,7 +194,9 @@ export class GameEngine {
     for (const p of Object.values(this.players)) {
       if (!p.folded) {
         const allCards = [...p.cards, ...this.communityCards];
-        results[p.id] = evaluateHand(allCards);
+        const evaluated = evaluateHand(allCards);
+        // Guard: no cards at all (degenerate hand) → high card, value 0
+        results[p.id] = evaluated || { rank: 'high card', value: 0, cards: [] };
       }
     }
 
@@ -193,7 +222,59 @@ export class GameEngine {
       this.players[winner].stack += netPot;
     }
 
+    // Remember for hand history persistence (Task 10)
+    this.lastPots = pots;
+    this.lastWinners = winner !== null ? [winner] : [];
+
     return { winners: winner !== null ? [winner] : [], pots: pots, hands: results, rake: rakeInfo };
+  }
+
+  // Task 10: persist one hand_history row per seated player at showdown.
+  // Each row carries the full provably-fair verification data (seed hash,
+  // revealed seed, client seed, nonce, deck order) so any player can recompute
+  // the shuffle client-side and confirm the deck they played with.
+  // Returns the inserted rows (empty array when no dbQuery is configured).
+  async saveHandHistory() {
+    if (!this.dbQuery) return [];
+
+    const deckOrder = JSON.stringify(this.deck);
+    const communityCards = JSON.stringify(this.communityCards);
+    const potsJson = JSON.stringify(this.lastPots || []);
+    const winnersJson = JSON.stringify(this.lastWinners || []);
+    const serverSeedHash = hashSeed(this.serverSeed);
+
+    // Seat indices 1..numPlayers map to db player ids via this.playerIds
+    const seatIds = this.playerIds
+      ? this.playerIds
+      : Object.keys(this.players).map((seat) => parseInt(seat));
+
+    const rows = [];
+    for (let seat = 1; seat <= this.numPlayers; seat++) {
+      const playerId = seatIds[seat - 1];
+      if (playerId === undefined || playerId === null) continue;
+      const result = await this.dbQuery(
+        `INSERT INTO hand_history
+           (player_id, table_id, hand_number, server_seed_hash, server_seed,
+            client_seed, nonce, deck_order, community_cards, pots, winners)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+         RETURNING id`,
+        [
+          playerId,
+          this.tableId,
+          this.handNumber,
+          serverSeedHash,
+          this.serverSeed,
+          this.clientSeed,
+          this.nonce,
+          deckOrder,
+          communityCards,
+          potsJson,
+          winnersJson
+        ]
+      );
+      rows.push(result.rows[0]);
+    }
+    return rows;
   }
 
   calculatePots() {

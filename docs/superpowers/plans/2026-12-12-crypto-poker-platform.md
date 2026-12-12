@@ -653,31 +653,31 @@ git commit -m "Task 9: Rake calculation (3% capped at $2 USD)"
 - Consumes: `GameEngine` from `server/poker/game-engine.js`, `query()` from `server/db.js`
 - Produces: `GET /player/hands`, `GET /player/hands/:id/verify`
 
-- [ ] **Step 1: Create migration — hand_history table**
+- [x] **Step 1: Create migration — hand_history table**
 
 Columns: `id`, `player_id`, `table_id`, `hand_number`, `server_seed_hash`, `server_seed`, `client_seed`, `nonce`, `deck_order` (JSON), `community_cards` (JSON), `pots` (JSON), `winners` (JSON), `created_at`
 
-- [ ] **Step 2: Save hand history at showdown**
+- [x] **Step 2: Save hand history at showdown**
 
 In `game-engine.js` showdown: insert hand history row with seeds, deck order, community cards, pots, winners.
 
-- [ ] **Step 3: Create GET /player/hands endpoint**
+- [x] **Step 3: Create GET /player/hands endpoint**
 
 Return last 50 hands for authenticated player (paginated).
 
-- [ ] **Step 4: Create GET /player/hands/:id/verify endpoint**
+- [x] **Step 4: Create GET /player/hands/:id/verify endpoint**
 
 Return hand details + verification data (server_seed_hash, server_seed, client_seed, nonce, deck_order). Client can recompute shuffle and verify.
 
-- [ ] **Step 5: Create HandHistory.jsx component**
+- [x] **Step 5: Create HandHistory.jsx component**
 
 Display list of past hands. Click hand → show seeds, deck order, community cards, winners. Add "Verify" button: recompute HMAC shuffle, confirm deck order matches.
 
-- [ ] **Step 6: Test — play hand, view history, verify**
+- [x] **Step 6: Test — play hand, view history, verify**
 
 Manual test: play a hand, open hand history, click verify, confirm shuffle matches.
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add db/migrations/002-hand-history.sql server/routes/player.js client/src/components/HandHistory.jsx

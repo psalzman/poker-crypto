@@ -62,6 +62,16 @@ export function setupSocket(io) {
       const table = tables.get(tableId);
       if (table && currentPlayerId) {
         table.handleAction(currentPlayerId, action, amount);
+
+        // Task 10: when only one player remains unfolded, the hand is over —
+        // run showdown and persist hand history (fold-out win or showdown win).
+        const remaining = table.engine
+          ? Object.values(table.engine.players).filter(p => !p.folded)
+          : [];
+        if (table.state === 'playing' && remaining.length <= 1) {
+          table.endHand().catch((err) => console.error('endHand failed:', err));
+        }
+
         io.to(tableId).emit('table-state', {
           tableId,
           ...table.getState()

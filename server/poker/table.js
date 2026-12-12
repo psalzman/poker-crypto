@@ -8,6 +8,10 @@ export class Table {
     this.bigBlind = bigBlind;
     this.maxPlayers = maxPlayers;
 
+    // Optional DB hook (Task 10): when set, hand history rows are persisted
+    // at showdown via table.endHand(). Async (sql, params) => { rows }.
+    this.dbQuery = null;
+
     // playerId → { seat, stack, playerId }
     this.players = {};
     this.engine = null;
@@ -35,7 +39,11 @@ export class Table {
     if (playerIds.length < 2) return;
 
     const numPlayers = playerIds.length;
-    this.engine = new GameEngine(numPlayers, this.smallBlind, this.bigBlind);
+    this.engine = new GameEngine(numPlayers, this.smallBlind, this.bigBlind, {
+      dbQuery: this.dbQuery,
+      tableId: this.id,
+      playerIds // db player ids, seat-aligned: playerIds[i] ↔ engine seat i+1
+    });
 
     // Assign stacks to engine players (1-indexed)
     playerIds.forEach((playerId, i) => {
@@ -50,6 +58,16 @@ export class Table {
 
     this.engine.startHand();
     this.state = 'playing';
+  }
+
+  // Task 10: run showdown and persist the hand to hand_history.
+  // Returns the inserted hand_history rows (empty when no dbQuery is set).
+  async endHand(currency = 'USD', btcUsdPrice = 50000) {
+    if (!this.engine) return [];
+    this.engine.showdown(currency, btcUsdPrice);
+    const rows = await this.engine.saveHandHistory();
+    this.state = 'waiting';
+    return rows;
   }
 
   handleAction(playerId, action, amount) {

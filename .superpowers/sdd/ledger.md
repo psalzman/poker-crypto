@@ -26,3 +26,13 @@
 - Started: 2026-12-12
 
 ## Task 6-14: Pending
+
+## Task 10: Hand History + Verification Page
+- Status: COMPLETE
+- Commit: pending
+- Started: 2026-12-12
+- Files: server/routes/player.js, client/src/components/HandHistory.jsx,
+  db/migrations/002-hand-history.sql, server/poker/game-engine.js,
+  server/poker/table.js, server/socket.js, server/index.js
+- Tests: 66 passing (was 49). New: tests/routes/player.test.js,
+  tests/components/hand-history.test.js; extended game-engine/table/socket tests.
