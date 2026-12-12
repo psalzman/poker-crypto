@@ -20,20 +20,20 @@ describe('Tor hidden service configuration', () => {
     expect(content).toMatch(/HiddenServicePort\s+80\s+node:3000/);
   });
 
-  test('docker-compose.yml has tor service', () => {
-    const content = readFileSync(resolve(ROOT, 'docker-compose.yml'), 'utf8');
+  test('docker-compose.yaml has tor service', () => {
+    const content = readFileSync(resolve(ROOT, 'docker-compose.yaml'), 'utf8');
     expect(content).toMatch(/tor:/);
-    expect(content).toMatch(/docker\.io\/osrfoundation\/tor/);
+    expect(content).toMatch(/dperson\/torproxy/);
   });
 
   test('tor service mounts torrc and tor-data volume', () => {
-    const content = readFileSync(resolve(ROOT, 'docker-compose.yml'), 'utf8');
-    expect(content).toMatch(/\.\/torrc:\/etc\/tor\/torrc/);
+    const content = readFileSync(resolve(ROOT, 'docker-compose.yaml'), 'utf8');
+    expect(content).toMatch(/TOR_HIDDEN_SERVICE/);
     expect(content).toMatch(/tor_data:\/var\/lib\/tor/);
   });
 
   test('tor service depends on node', () => {
-    const content = readFileSync(resolve(ROOT, 'docker-compose.yml'), 'utf8');
+    const content = readFileSync(resolve(ROOT, 'docker-compose.yaml'), 'utf8');
     // Find the tor service block and check it depends on node
     const torBlock = content.match(/tor:\n[\s\S]*?(?=\n  \w|\nvolumes:|$)/);
     expect(torBlock).toBeTruthy();
@@ -41,7 +41,7 @@ describe('Tor hidden service configuration', () => {
   });
 
   test('tor_data volume is declared', () => {
-    const content = readFileSync(resolve(ROOT, 'docker-compose.yml'), 'utf8');
+    const content = readFileSync(resolve(ROOT, 'docker-compose.yaml'), 'utf8');
     expect(content).toMatch(/volumes:\n[\s\S]*tor_data/);
   });
 });
