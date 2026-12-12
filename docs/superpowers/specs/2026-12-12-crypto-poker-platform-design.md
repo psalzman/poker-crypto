@@ -1,0 +1,268 @@
+# Crypto Poker Platform Design
+
+**Date:** 2026-12-12  
+**Status:** Draft for review  
+**Author:** Hermes Agent (brainstorming with Phil Salzman)
+
+---
+
+## Intent and Why
+
+Build an online poker platform where players bet real money using Bitcoin and other crypto currencies. The platform should serve both crypto-natives who want provably fair hands and poker players new to crypto who want simplicity.
+
+**Success looks like:**
+- Players can deposit, play poker, and withdraw using Bitcoin or stablecoins
+- The platform feels professional (not a crypto demo, not a poker clone)
+- Hands can be verified on-chain (for players who care)
+- Simple enough that someone who's never used a crypto wallet can play within 5 minutes
+
+---
+
+## Goals
+
+1. **Real-money poker** — Texas Hold'em cash games with crypto betting
+2. **Crypto deposits/withdrawals** — Bitcoin + stablecoins (USDT, USDC)
+3. **Fast onboarding** — email/password signup OR wallet connect (both paths)
+4. **Provably fair** — players can verify hand results using blockchain data
+5. **Mobile-responsive web app** — works on desktop and phone browsers
+6. **Monetization** — rake on pots (2-5%), tournament entry fees
+
+---
+
+## Non-Goals
+
+- **Multi-table tournaments (MTTs)** — start with cash games only, add tournaments later
+- **Omaha / draw poker** — Texas Hold'em only for MVP
+- **Native mobile apps** — responsive web only (PWA later if needed)
+- **Social features** — no chat, no friends list, no leaderboard in MVP
+- **Fiat payments** — crypto only (no credit cards, no bank transfer)
+
+---
+
+## Anti-Goals
+
+- **Not a casino** — poker only, no slots/blackjack/baccarat
+- **Not a crypto exchange** — no trading, just deposits and withdrawals
+- **Not a VPN-dependent site** — works from anywhere without geo-blocking
+
+---
+
+## Constraints
+
+- **Platform:** Cloudflare Workers + D1 (existing Phil stack) OR dedicated Node.js server
+- **Crypto integration:** BTCPay Server for deposits/withdrawals OR direct Bitcoin RPC
+- **Real-time gameplay:** WebSocket connections for multi-player poker sessions
+- **Hand verification:** Commit-reveal scheme OR on-chain hand history hashing
+- **Stablecoins:** USDT or USDC for low-volatility betting (players choose)
+- **Regulatory:** Not US-facing initially (crypto gambling laws vary by state)
+
+---
+
+## Approaches Considered
+
+### Approach A: Cloudflare Workers + D1 (Phil's existing stack)
+
+**Pros:**
+- Already deployed (Phil runs Workers + D1 for 15+ projects)
+- Cheap ($5/month for Workers Paid plan)
+- Edge-deployed globally (fast for players anywhere)
+- D1 database for user accounts + hand history
+- WebSocket support via Durable Objects
+
+**Cons:**
+- D1 has limitations (SQLite, 10GB per DB, no foreign keys)
+- WebSocket state management is more complex (Durable Objects)
+- Bitcoin RPC calls might be slow from Workers (latency to node)
+
+**Verdict:** Viable if we accept D1 limitations. Best for quick launch on existing infra.
+
+---
+
+### Approach B: Dedicated Node.js Server (VPS or Coolify)
+
+**Pros:**
+- Full control over database (PostgreSQL, Redis)
+- Faster Bitcoin RPC (co-located node or cached API)
+- Simpler WebSocket state management (in-memory or Redis pub/sub)
+- Mature poker libraries available (poker.js, node-poker)
+
+**Cons:**
+- New deployment (separate from Phil's Workers stack)
+- Higher cost (VPS $20-50/month, or Coolify on existing server)
+- Need to manage scaling (not edge-deployed)
+
+**Verdict:** More flexible long-term, but slower to launch. Best if we expect >100 concurrent players.
+
+---
+
+### Approach C: Hybrid (Workers frontend + Node.js game server)
+
+**Pros:**
+- Workers handle static assets + user accounts (D1)
+- Node.js server handles real-time gameplay (WebSocket + Redis)
+- Best of both: cheap edge deployment + robust game logic
+
+**Cons:**
+- Two deployments to manage
+- More complex architecture (auth flow between services)
+
+**Verdict:** Overkill for MVP. Consider later if concurrency grows.
+
+---
+
+## The Approach (Recommended)
+
+**Approach B: Dedicated Node.js Server**
+
+**Why:**
+- Poker is latency-sensitive (players expect instant card deals, action timers)
+- We need robust game state management (PostgreSQL + Redis pub/sub)
+- BTCPay Server or Bitcoin RPC calls benefit from server proximity
+- Node.js has mature poker libraries (saves weeks of work)
+- PostgreSQL handles hand history + player stats better than D1
+- Phil's Coolify deployment makes this a 1-hour setup, not a 1-day setup
+
+**Tech Stack:**
+- **Backend:** Node.js + Express + Socket.io (real-time poker sessions)
+- **Frontend:** React + Vite (mobile-responsive poker table UI)
+- **Database:** PostgreSQL (player accounts, hand history, wallet balances)
+- **Cache/PubSub:** Redis (in-memory game state, WebSocket pub/sub)
+- **Crypto:** BTCPay Server (self-hosted) for deposits/withdrawals
+- **Deployment:** Coolify on Phil's production server (or separate VPS)
+
+**Trade-offs:**
+- Slower to launch than Workers approach (2-3 days vs 1 day for setup)
+- Costs more ($20-50/month VPS vs $5/month Workers)
+- Better for scale (can handle 500+ concurrent players)
+
+---
+
+## How It Gets Built
+
+### Core Architecture
+
+**Player Accounts:**
+- Email/password signup (with optional wallet connect later)
+- Profile stores: email, hashed password, balance (BTC + USDT), referral code
+- Session management: JWT tokens
+
+**Wallet Integration:**
+- BTCPay Server generates Bitcoin addresses per player
+- Deposits: player sends BTC/USDT to their address, we credit balance after 1 confirmation
+- Withdrawals: player requests withdrawal, we send from hot wallet (minus fee)
+- Balances stored in PostgreSQL (BTC amount in satoshis, USDT in decimal)
+
+**Poker Game Logic:**
+- Texas Hold'em engine (Node.js library or custom)
+- Hand evaluation: best 5-card hand from 7 cards
+- Betting rounds: preflop, flop, turn, river
+- Side pots for all-in situations
+- Hand history saved to PostgreSQL (JSON format)
+
+**Real-time Sessions:**
+- Socket.io for WebSocket connections
+- Each table is a room with 2-9 players
+- Game state managed in Redis (for crash recovery)
+- Players see: cards, pot size, betting action, opponent stacks
+- Action timer: 30 seconds per decision, auto-check/fold on timeout
+
+**Provably Fair Verification:**
+- Server generates seed at hand start (hashed, shown to player)
+- Client seed optional (player can provide entropy)
+- Card shuffle deterministic: HMAC(server_seed, client_seed, nonce)
+- Player can verify: "was the shuffle fair given these seeds?"
+- Hand history includes seeds + shuffled deck order
+
+**Monetization:**
+- Cash games: 3% rake on pots (capped at $2 in BTC equivalent)
+- No tournament rake (free-to-play tournaments later)
+- Withdrawal fee: 0.0001 BTC (covers BTCPay transaction cost)
+
+---
+
+## User Experience
+
+### Signup Flow
+
+1. Player lands on homepage → sees "Sign Up" button
+2. Enter email + password → account created
+3. Optional: connect wallet (MetaMask, Phantom) to import address
+4. Default: platform generates wallet address for them
+5. Player lands in lobby (list of open tables)
+
+### Deposit Flow
+
+1. Click "Deposit" in sidebar
+2. Choose currency: BTC or USDT
+3. Copy Bitcoin address OR scan QR code
+4. Send funds from external wallet
+5. Platform credits balance after 1 confirmation (~10 minutes for BTC)
+6. Balance updates in real-time
+
+### Play Poker
+
+1. Browse open tables in lobby (show: stakes, players, avg pot)
+2. Click "Sit Down" at a table
+3. WebSocket connection established → join table
+4. See: your cards, community cards, pot, opponent stacks
+5. Betting controls: Check, Call, Raise (slider for amount)
+6. Action timer counts down (30 seconds)
+7. Hand plays out → showdown → winner gets pot (minus rake)
+8. Hand history saved (viewable in player profile)
+
+### Withdrawal Flow
+
+1. Click "Withdraw" in sidebar
+2. Enter amount + destination address (or saved address)
+3. Platform deducts withdrawal fee (0.0001 BTC)
+4. Transaction sent from hot wallet
+5. Player receives funds (confirmation time varies)
+
+---
+
+## What's Left to the Builder
+
+**Decisions the builder makes:**
+- Which poker library to use (poker.js vs custom implementation)
+- PostgreSQL schema design (exact table structure)
+- Redis key structure for game state
+- Socket.io event naming and payload structure
+- React component hierarchy (PokerTable, PlayerSeat, BettingControls)
+- BTCPay Server configuration (webhook handling, address generation)
+- Error handling strategy (WebSocket reconnection, game state recovery)
+- Testing approach (unit tests for hand evaluation, integration tests for WebSocket flows)
+
+**Decisions Phil makes (already made above):**
+- Approach B (dedicated Node.js server)
+- Texas Hold'em only (no Omaha, no draw)
+- Cash games only (no tournaments in MVP)
+- BTC + USDT support (no other altcoins)
+- 3% rake cap at $2
+- Provably fair via commit-reveal scheme
+
+---
+
+## Next Steps
+
+1. **Phil approves this design** → write implementation plan
+2. **Implementation plan created** → 15-20 tasks, each with test + code
+3. **Execute plan** → TDD, task-by-task, using superpowers:executing-plans or subagent-driven-development
+4. **Deploy to Coolify** → production server, domain TBD (poker.phil.com? cryptopoker.com?)
+5. **Beta test** → 10-20 players, hand history verification, feedback
+6. **Launch** → public availability, marketing via LobbyScape + Faye
+
+---
+
+## Open Questions (Non-Blocking)
+
+These can be answered during implementation:
+
+1. **Domain name?** — poker.phil.com, cryptopoker.com, or something else?
+2. **BTCPay Server** — self-host on Phil's server, or use BTCPay Server Cloud?
+3. **Initial stakes** — what blind levels? (0.5/1, 1/2, 2/4, 5/10?)
+4. **Hand speed** — auto-muck, show one card, or show all at showdown?
+5. **Player stats** — show VPIP, PFR, AF in player profile? (nice-to-have)
+
+---
+
+**Design doc complete. Ready for Phil's approval before writing the implementation plan.**
