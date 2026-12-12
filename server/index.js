@@ -2,6 +2,8 @@ import express from 'express';
 import { createServer } from 'http';
 import { Server } from 'socket.io';
 import authRoutes from './routes/auth.js';
+import walletRoutes, { webhookRouter } from './routes/wallet.js';
+import { requireAuth } from './middleware/jwt.js';
 import { setupSocket } from './socket.js';
 
 const app = express();
@@ -13,6 +15,12 @@ app.get('/health', (req, res) => {
 
 // Mount auth routes
 app.use('/auth', authRoutes);
+
+// Mount wallet routes (require auth)
+app.use('/wallet', requireAuth, walletRoutes);
+
+// Mount webhook routes (no auth - BTCPay calls them)
+app.use('/webhooks', webhookRouter);
 
 const PORT = process.env.PORT || 3000;
 
