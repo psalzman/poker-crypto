@@ -384,7 +384,7 @@ git commit -m "Task 4: Hand evaluator (best 5-card hand from 7 cards)"
 - Consumes: `evaluateHand()` from `server/poker/hand-evaluator.js`
 - Produces: `GameEngine` class with methods: `startHand()`, `playerAction(playerId, action, amount)`, `nextRound()`, `showdown()`, `calculatePot()`
 
-- [ ] **Step 1: Write failing test — preflop betting round**
+- [x] **Step 1: Write failing test — preflop betting round**
 
 ```javascript
 test('preflop: players can fold, call, raise', () => {
@@ -396,7 +396,7 @@ test('preflop: players can fold, call, raise', () => {
 })
 ```
 
-- [ ] **Step 2: Write failing test — side pot calculation**
+- [x] **Step 2: Write failing test — side pot calculation**
 
 ```javascript
 test('side pot: all-in player wins main pot only', () => {
@@ -412,18 +412,18 @@ test('side pot: all-in player wins main pot only', () => {
 })
 ```
 
-- [ ] **Step 3: Implement GameEngine class in server/poker/game-engine.js**
+- [x] **Step 3: Implement GameEngine class in server/poker/game-engine.js**
 
 Constructor: `GameEngine(numPlayers, smallBlind, bigBlind)`. Methods: `startHand()` (deal cards, post blinds), `playerAction(playerId, action, amount)` (fold, check, call, raise), `nextRound()` (flop, turn, river), `showdown()` (evaluate hands, calculate pots), `calculatePots()` (main pot + side pots).
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 ```bash
 npm test tests/poker/game-engine.test.js
 # Expected: PASS
 ```
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add server/poker/game-engine.js tests/poker/game-engine.test.js
