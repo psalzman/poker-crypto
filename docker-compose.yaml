@@ -90,7 +90,7 @@ services:
       postgres:
         condition: service_healthy
       bitcoind:
-        condition: service_healthy
+        condition: service_started
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:49392 || exit 1"]
       interval: 15s
