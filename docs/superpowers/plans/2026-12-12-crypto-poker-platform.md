@@ -556,7 +556,7 @@ git commit -m "Task 7: BTCPay integration (deposits + withdrawals)"
 - Consumes: CoinGecko API (https://api.coingecko.com/api/v3/)
 - Produces: `getBtcUsdPrice()` → Promise<number> (cached for 5 minutes)
 
-- [ ] **Step 1: Write failing test — fetches BTC/USD price**
+- [x] **Step 1: Write failing test — fetches BTC/USD price**
 
 ```javascript
 test('getBtcUsdPrice returns number', async () => {
@@ -566,18 +566,18 @@ test('getBtcUsdPrice returns number', async () => {
 })
 ```
 
-- [ ] **Step 2: Implement server/coingecko.js**
+- [x] **Step 2: Implement server/coingecko.js**
 
 Import axios, redis. Fetch `https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd`. Cache in Redis with 5-minute TTL. Return cached value if fresh, fetch if stale.
 
-- [ ] **Step 3: Run test to verify it passes**
+- [x] **Step 3: Run test to verify it passes**
 
 ```bash
 npm test tests/coingecko.test.js
 # Expected: PASS
 ```
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add server/coingecko.js tests/coingecko.test.js
