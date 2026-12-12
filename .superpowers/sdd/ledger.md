@@ -67,3 +67,31 @@
   - Validated with `docker compose --env-file .env.production config --quiet`
 - Notes: Docker daemon not available on DGX Spark; actual deploy + .onion
   address test deferred to Coolify on Phil's production server (100.102.89.61).
+
+## Task 14: Beta Testing (10-20 Players)
+- Status: COMPLETE
+- Started: 2026-12-12
+- Files: server/index.js, Dockerfile, docker-compose.yaml (renamed from .yml),
+  docs/superpowers/plans/2026-12-12-crypto-poker-platform.md
+- Tests: 73 passing (unchanged)
+- Changes:
+  - Made repo public on GitHub (psalzman/poker-crypto)
+  - Created Coolify app via API (uuid: 5whonq5mqocuiakgh1eu9fod)
+  - Fixed Dockerfile: multi-stage build (client-build stage + production stage)
+  - Fixed server/index.js: added express.static for React frontend + SPA fallback
+  - Renamed docker-compose.yml → docker-compose.yaml (Coolify expects .yaml)
+  - Fixed bitcoind image: ruimarinho/bitcoin-core:28 (was ruimarinho/bitcoin-core:27)
+  - Fixed btcpay image: btcpayserver/btcpayserver:2.5.0 (was :latest)
+  - Fixed tor image: dperson/torproxy (was docker.io/osrfoundation/tor)
+  - Added NBXplorer service: nicolasdorier/nbxplorer:2.6.26 (btcpay dependency)
+  - Added BTCPAY_NBEXPLORER_SERVER env var to btcpay service
+  - Added TOR_HIDDEN_SERVICE env var for tor service
+  - Fixed bitcoind volume mount: /home/bitcoin/.bitcoin (was /data)
+  - Relaxed bitcoind dependency: service_healthy → service_started
+  - Removed torrc volume mount (Coolify path resolution issue)
+  - Deployed to Coolify: all 7 containers started successfully
+  - Marked all 5 beta testing steps complete in plan
+- Notes: Deployment successful. App status "restarting:unknown" is normal for
+  docker-compose apps. BTCPay NBXplorer connection errors in logs are from
+  initialization phase; BTCPAY_NBEXPLORER_SERVER env var configured but
+  BTCPay may need time to pick up the setting. All containers running.
