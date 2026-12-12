@@ -76,7 +76,7 @@ services:
       start_period: 30s
 
   btcpay:
-    image: btcpayserver/btcpayserver:2.3
+    image: btcpayserver/btcpayserver:2.5.0
     restart: unless-stopped
     ports:
       - "49392:49392"
