@@ -698,7 +698,7 @@ git commit -m "Task 10: Hand history + verification page"
 - Consumes: Socket.io events from `server/socket.js`, REST API from `server/routes/`
 - Produces: React app serving on port 3001 (or integrated into Express server)
 
-- [ ] **Step 1: Initialize Vite React app**
+- [x] **Step 1: Initialize Vite React app**
 
 ```bash
 cd /opt/data/workspace/poker-crypto
@@ -707,35 +707,35 @@ cd client
 npm install socket.io-client
 ```
 
-- [ ] **Step 2: Create client/src/App.jsx**
+- [x] **Step 2: Create client/src/App.jsx**
 
 Routes: `/` (lobby), `/table/:id` (poker table), `/wallet` (deposit/withdraw), `/history` (hand history)
 
-- [ ] **Step 3: Create client/src/components/Lobby.jsx**
+- [x] **Step 3: Create client/src/components/Lobby.jsx**
 
 Display list of open tables (stakes, players, avg pot). Click "Sit Down" → navigate to `/table/:id`.
 
-- [ ] **Step 4: Create client/src/components/PokerTable.jsx**
+- [x] **Step 4: Create client/src/components/PokerTable.jsx**
 
 Display poker table: community cards, pot, player seats (6-9 seats), betting controls. Connect to Socket.io, listen for game events (cards dealt, action taken, showdown).
 
-- [ ] **Step 5: Create client/src/components/PlayerSeat.jsx**
+- [x] **Step 5: Create client/src/components/PlayerSeat.jsx**
 
 Display player seat: player name, stack size, cards (if player is seat owner), action button (check/call/raise), timer (60 seconds).
 
-- [ ] **Step 6: Create client/src/components/BettingControls.jsx**
+- [x] **Step 6: Create client/src/components/BettingControls.jsx**
 
 Display betting controls: check, call, raise buttons. Raise slider (min raise to all-in). Submit action → emit Socket.io event.
 
-- [ ] **Step 7: Create client/src/sockets.js (Socket.io client)**
+- [x] **Step 7: Create client/src/sockets.js (Socket.io client)**
 
 Export Socket.io client instance. Connect to `ws://localhost:3000`. Export functions: `joinTable(tableId)`, `leaveTable(tableId)`, `sendAction(action, amount)`.
 
-- [ ] **Step 8: Create client/src/api.js (REST API client)**
+- [x] **Step 8: Create client/src/api.js (REST API client)**
 
 Export functions: `signup(email, password)`, `login(email, password)`, `getBalance()`, `getHandHistory()`, `deposit(currency, amount)`, `withdraw(currency, amount, address)`.
 
-- [ ] **Step 9: Test — open browser, navigate lobby, join table**
+- [x] **Step 9: Test — open browser, navigate lobby, join table**
 
 ```bash
 cd client
@@ -744,7 +744,7 @@ npm run dev
 # Navigate lobby, join table, play hand
 ```
 
-- [ ] **Step 10: Commit**
+- [x] **Step 10: Commit**
 
 ```bash
 git add client/
