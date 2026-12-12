@@ -58,7 +58,7 @@ services:
     image: ruimarinho/bitcoin-core:28
     restart: unless-stopped
     volumes:
-      - bitcoin_data:/data
+      - bitcoin_data:/home/bitcoin/.bitcoin
     ports:
       - "8333:8333"
     command: >
@@ -72,8 +72,8 @@ services:
       test: ["CMD-SHELL", "bitcoin-cli -regtest getblockcount"]
       interval: 10s
       timeout: 5s
-      retries: 5
-      start_period: 30s
+      retries: 10
+      start_period: 60s
 
   btcpay:
     image: btcpayserver/btcpayserver:2.5.0
