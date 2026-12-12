@@ -36,3 +36,16 @@
   server/poker/table.js, server/socket.js, server/index.js
 - Tests: 66 passing (was 49). New: tests/routes/player.test.js,
   tests/components/hand-history.test.js; extended game-engine/table/socket tests.
+
+## Task 12: Tor Hidden Service Configuration
+- Status: COMPLETE
+- Commit: 975e422
+- Started: 2026-12-12
+- Files: torrc (verified), docker-compose.yml (fixed truncated image name),
+  tests/tor-config.test.js (new)
+- Tests: 73 passing (was 66). New: tests/tor-config.test.js (7 tests).
+- Notes: torrc and docker-compose tor service were created in Task 1.
+  Fixed truncated image name "dock...und/tor" → "docker.io/osrfoundation/tor".
+  Added config validation test. Docker daemon not available on this host
+  (DGX Spark, arm64) so .onion address generation and Tor Browser test
+  deferred to deployment (Task 13: Coolify).

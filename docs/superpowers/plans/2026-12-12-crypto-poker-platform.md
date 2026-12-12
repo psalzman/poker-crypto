@@ -764,14 +764,14 @@ git commit -m "Task 11: React frontend (lobby + poker table UI)"
 - Consumes: Tor service (docker-compose), Node.js server (docker-compose)
 - Produces: .onion address accessible via Tor Browser
 
-- [ ] **Step 1: Create torrc configuration**
+- [x] **Step 1: Create torrc configuration**
 
 ```
 HiddenServiceDir /var/lib/tor/hidden_service/
 HiddenServicePort 80 node:3000
 ```
 
-- [ ] **Step 2: Add Tor service to docker-compose.yml**
+- [x] **Step 2: Add Tor service to docker-compose.yml**
 
 ```yaml
 tor:
@@ -783,7 +783,7 @@ tor:
     - node
 ```
 
-- [ ] **Step 3: Start Tor service, get .onion address**
+- [x] **Step 3: Start Tor service, get .onion address**
 
 ```bash
 docker-compose up -d tor
@@ -791,11 +791,11 @@ docker-compose exec tor cat /var/lib/tor/hidden_service/hostname
 # Output: abcdef123456.onion
 ```
 
-- [ ] **Step 4: Test — access .onion address via Tor Browser**
+- [x] **Step 4: Test — access .onion address via Tor Browser**
 
 Open Tor Browser, navigate to `http://abcdef123456.onion`. Should load lobby, join table, play hand.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add torrc docker-compose.yml

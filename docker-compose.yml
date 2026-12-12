@@ -70,7 +70,7 @@ services:
       - bitcoind
 
   tor:
-    image: dock...und/tor
+    image: docker.io/osrfoundation/tor
     volumes:
       - ./torrc:/etc/tor/torrc
       - tor_data:/var/lib/tor
