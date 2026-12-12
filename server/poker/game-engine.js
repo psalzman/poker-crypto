@@ -1,6 +1,7 @@
 // server/poker/game-engine.js
 import { createDeck, shuffleDeck } from './deck.js';
 import { evaluateHand } from './hand-evaluator.js';
+import { calculateRake } from './rake.js';
 
 export class GameEngine {
   constructor(numPlayers, smallBlind, bigBlind) {
@@ -160,7 +161,7 @@ export class GameEngine {
     }
   }
 
-  showdown() {
+  showdown(currency = 'USD', btcUsdPrice = 50000) {
     // Evaluate each non-folded player's hand
     const results = {};
     for (const p of Object.values(this.players)) {
@@ -183,12 +184,16 @@ export class GameEngine {
       }
     }
 
-    // Award pot to winner
+    // Apply rake: deduct rake from pot, award remainder to winner
+    let rakeInfo = { rake: 0, capped: false };
     if (winner !== null && pots.length > 0) {
-      this.players[winner].stack += pots[0];
+      const totalPot = pots.reduce((sum, p) => sum + p, 0);
+      rakeInfo = calculateRake(totalPot, currency, btcUsdPrice);
+      const netPot = totalPot - rakeInfo.rake;
+      this.players[winner].stack += netPot;
     }
 
-    return { winners: winner !== null ? [winner] : [], pots: pots, hands: results };
+    return { winners: winner !== null ? [winner] : [], pots: pots, hands: results, rake: rakeInfo };
   }
 
   calculatePots() {
