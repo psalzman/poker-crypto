@@ -49,12 +49,16 @@ Build an online poker platform where players bet real money using Bitcoin and ot
 
 ## Constraints
 
-- **Platform:** Cloudflare Workers + D1 (existing Phil stack) OR dedicated Node.js server
-- **Crypto integration:** BTCPay Server for deposits/withdrawals OR direct Bitcoin RPC
-- **Real-time gameplay:** WebSocket connections for multi-player poker sessions
-- **Hand verification:** Commit-reveal scheme OR on-chain hand history hashing
-- **Stablecoins:** USDT or USDC for low-volatility betting (players choose)
-- **Regulatory:** Not US-facing initially (crypto gambling laws vary by state)
+- **Platform:** Tor-only hidden service (no clearnet domain) — privacy-focused, accessible worldwide
+- **Latency:** Tor adds 200-800ms per hop; action timers set to 60 seconds (not 30) to account for slow connections
+- **Node.js server:** Dedicated server (VPS or Coolify), NOT Cloudflare Workers (WebSocket + Redis + poker library)
+- **Bitcoin:** Self-hosted Bitcoin node on same server (localhost RPC, no external calls)
+- **BTCPay Server:** Self-hosted on same server (accessible via localhost, no Tor routing needed for API)
+- **Stablecoin:** USDT only for MVP (USDC can be added later via BTCPay plugin)
+- **Database:** PostgreSQL (player accounts, hand history, wallet balances)
+- **Cache/PubSub:** Redis (in-memory game state, Socket.io pub/sub)
+- **Real-time:** Socket.io for WebSocket connections (latency-tolerant, 60-second timers)
+- **Deployment:** Coolify on Phil's production server (torrc configured for hidden service)
 
 ---
 
@@ -112,7 +116,7 @@ Build an online poker platform where players bet real money using Bitcoin and ot
 
 ## The Approach (Recommended)
 
-**Approach B: Dedicated Node.js Server**
+**Approach B: Dedicated Node.js Server (Tor-only hidden service)**
 
 **Why:**
 - Poker is latency-sensitive (players expect instant card deals, action timers)
@@ -121,19 +125,28 @@ Build an online poker platform where players bet real money using Bitcoin and ot
 - Node.js has mature poker libraries (saves weeks of work)
 - PostgreSQL handles hand history + player stats better than D1
 - Phil's Coolify deployment makes this a 1-hour setup, not a 1-day setup
+- Tor-only distribution: privacy-focused players, no geo-blocking, accessible worldwide
+
+**Tor Architecture:**
+- **Hidden service** — server gets .onion address via torrc (no DNS, no clearnet exposure)
+- **Bitcoin node** — self-hosted on same server, accessible via localhost RPC (fast, no external calls)
+- **BTCPay Server** — self-hosted on same server, accessible via localhost (no Tor routing for API calls)
+- **WebSocket latency** — 60-second action timers (not 30) to account for Tor's 200-800ms per hop
+- **Reconnection handling** — players drop occasionally via Tor; Socket.io handles reconnection gracefully
 
 **Tech Stack:**
 - **Backend:** Node.js + Express + Socket.io (real-time poker sessions)
-- **Frontend:** React + Vite (mobile-responsive poker table UI)
+- **Frontend:** React + Vite (mobile-responsive poker table UI, Tor Browser compatible)
 - **Database:** PostgreSQL (player accounts, hand history, wallet balances)
 - **Cache/PubSub:** Redis (in-memory game state, WebSocket pub/sub)
-- **Crypto:** BTCPay Server (self-hosted) for deposits/withdrawals
-- **Deployment:** Coolify on Phil's production server (or separate VPS)
+- **Crypto:** Self-hosted Bitcoin node + BTCPay Server (both on same server, localhost access)
+- **Deployment:** Coolify on Phil's production server + torrc for hidden service
 
 **Trade-offs:**
-- Slower to launch than Workers approach (2-3 days vs 1 day for setup)
-- Costs more ($20-50/month VPS vs $5/month Workers)
-- Better for scale (can handle 500+ concurrent players)
+- **Slower to launch** than Workers approach (2-3 days vs 1 day for setup)
+- **Higher cost** ($20-50/month VPS vs $5/month Workers)
+- **Better for scale** (can handle 500+ concurrent players)
+- **Tor-only** means players need Tor Browser (or configured Tor) to access
 
 ---
 
@@ -147,9 +160,12 @@ Build an online poker platform where players bet real money using Bitcoin and ot
 - Session management: JWT tokens
 
 **Wallet Integration:**
-- BTCPay Server generates Bitcoin addresses per player
-- Deposits: player sends BTC/USDT to their address, we credit balance after 1 confirmation
+- **Self-hosted Bitcoin node** on same server (localhost RPC, fast, no external API calls)
+- **BTCPay Server** also on same server (accessible via localhost, no Tor routing needed)
+- BTCPay generates Bitcoin addresses per player
+- Deposits: player sends BTC to their address, we credit balance after 1 confirmation
 - Withdrawals: player requests withdrawal, we send from hot wallet (minus fee)
+- **USDT only** for MVP (USDC can be added later via BTCPay plugin if needed)
 - Balances stored in PostgreSQL (BTC amount in satoshis, USDT in decimal)
 
 **Poker Game Logic:**
@@ -160,23 +176,35 @@ Build an online poker platform where players bet real money using Bitcoin and ot
 - Hand history saved to PostgreSQL (JSON format)
 
 **Real-time Sessions:**
-- Socket.io for WebSocket connections
+- Socket.io for WebSocket connections (latency-tolerant for Tor)
 - Each table is a room with 2-9 players
 - Game state managed in Redis (for crash recovery)
 - Players see: cards, pot size, betting action, opponent stacks
-- Action timer: 30 seconds per decision, auto-check/fold on timeout
+- Action timer: **60 seconds** per decision (accounts for Tor latency), auto-check/fold on timeout
+- Reconnection handling: Socket.io reconnects gracefully, Redis restores game state
 
 **Provably Fair Verification:**
-- Server generates seed at hand start (hashed, shown to player)
-- Client seed optional (player can provide entropy)
-- Card shuffle deterministic: HMAC(server_seed, client_seed, nonce)
-- Player can verify: "was the shuffle fair given these seeds?"
-- Hand history includes seeds + shuffled deck order
+- **HMAC-seed deterministic shuffle** (not classic commit-reveal)
+- Server generates seed at hand start (hashed, shown to player immediately)
+- Client seed optional (player can provide entropy via browser)
+- Card shuffle: `HMAC(server_seed, client_seed, nonce)` → deterministic permutation of 52-card deck
+- Player can verify: recompute shuffle from seeds + nonce, confirm deck order
+- Hand history includes: server_seed (hash), client_seed (if provided), nonce, final deck order
+- Verification page: player enters hand ID, sees seeds + shuffle algorithm output
+
+**Why HMAC over classic commit-reveal:**
+- Classic commit-reveal requires two rounds (commit hash, then reveal) — slow for Tor
+- HMAC-seed is instant: server shows hash at hand start, reveals seed at hand end
+- Player verifies by recomputing HMAC with revealed seed — same security, better UX for Tor latency
 
 **Monetization:**
-- Cash games: 3% rake on pots (capped at $2 in BTC equivalent)
-- No tournament rake (free-to-play tournaments later)
-- Withdrawal fee: 0.0001 BTC (covers BTCPay transaction cost)
+- Cash games: 3% rake on pots (capped at **$2 USD equivalent**)
+- **BTC/USD price source:** CoinGecko API (free tier, cached for 5 minutes, no API key needed)
+- **Rake cap math:** At 3%, the cap binds at $66.67 pot size. For 0.5/1 blinds that's ~67 BB; for 5/10 blinds it's ~6.7 BB (cap almost always applies at higher stakes)
+- **No tournament rake** (free-to-play tournaments later)
+- **Withdrawal fees:**
+  - BTC: 0.0001 BTC (covers BTCPay transaction cost)
+  - USDT: 1.00 USDT (covers Polygon/Ethereum gas, configurable)
 
 ---
 
@@ -194,9 +222,9 @@ Build an online poker platform where players bet real money using Bitcoin and ot
 
 1. Click "Deposit" in sidebar
 2. Choose currency: BTC or USDT
-3. Copy Bitcoin address OR scan QR code
-4. Send funds from external wallet
-5. Platform credits balance after 1 confirmation (~10 minutes for BTC)
+3. Copy Bitcoin address OR scan QR code (BTCPay generates address)
+4. Send funds from external wallet (or BTCPay wallet if player has one)
+5. Platform credits balance after 1 confirmation (~10 minutes for BTC, ~2 minutes for USDT on Polygon)
 6. Balance updates in real-time
 
 ### Play Poker
@@ -214,9 +242,10 @@ Build an online poker platform where players bet real money using Bitcoin and ot
 
 1. Click "Withdraw" in sidebar
 2. Enter amount + destination address (or saved address)
-3. Platform deducts withdrawal fee (0.0001 BTC)
-4. Transaction sent from hot wallet
-5. Player receives funds (confirmation time varies)
+3. Choose currency: BTC or USDT
+4. Platform deducts withdrawal fee (0.0001 BTC or 1.00 USDT)
+5. Transaction sent from hot wallet via BTCPay
+6. Player receives funds (BTC: ~10-60 min confirmation; USDT: ~2 min on Polygon)
 
 ---
 
@@ -231,14 +260,19 @@ Build an online poker platform where players bet real money using Bitcoin and ot
 - BTCPay Server configuration (webhook handling, address generation)
 - Error handling strategy (WebSocket reconnection, game state recovery)
 - Testing approach (unit tests for hand evaluation, integration tests for WebSocket flows)
+- CoinGecko API integration details (caching strategy, rate limiting)
 
 **Decisions Phil makes (already made above):**
-- Approach B (dedicated Node.js server)
-- Texas Hold'em only (no Omaha, no draw)
-- Cash games only (no tournaments in MVP)
-- BTC + USDT support (no other altcoins)
-- 3% rake cap at $2
-- Provably fair via commit-reveal scheme
+- **Approach B** (dedicated Node.js server, Tor-only hidden service)
+- **Tor-only distribution** (no clearnet domain, .onion address only)
+- **60-second action timers** (accounts for Tor latency)
+- **Self-hosted Bitcoin node + BTCPay Server** on same server (localhost access)
+- **Texas Hold'em only** (no Omaha, no draw)
+- **Cash games only** (no tournaments in MVP)
+- **BTC + USDT support** (USDT only stablecoin for MVP, no other altcoins)
+- **3% rake capped at $2 USD** (CoinGecko for BTC/USD price)
+- **Withdrawal fees:** 0.0001 BTC, 1.00 USDT
+- **Provably fair via HMAC-seed** deterministic shuffle (not classic commit-reveal)
 
 ---
 
@@ -253,15 +287,76 @@ Build an online poker platform where players bet real money using Bitcoin and ot
 
 ---
 
+### 1. USDC vs USDT — **Resolved: USDT only for MVP**
+
+**Decision:** USDT only for MVP. USDC can be added later via BTCPay plugin if needed.
+
+**Why:** BTCPay's native USDT support is simpler. One stablecoin rail means simpler deposit/withdrawal UI and less infrastructure complexity.
+
+---
+
+### 2. "Commit-reveal" vs "HMAC seed scheme" — **Resolved: HMAC-seed deterministic shuffle**
+
+**Decision:** HMAC-seed deterministic shuffle (not classic commit-reveal).
+
+**Why:** Classic commit-reveal requires two rounds (commit hash, then reveal) — slow for Tor. HMAC-seed is instant: server shows hash at hand start, reveals seed at hand end. Player verifies by recomputing HMAC with revealed seed. Same security, better UX for Tor latency.
+
+---
+
+### 3. BTC/USD price source for rake cap — **Resolved: CoinGecko API**
+
+**Decision:** CoinGecko API (free tier, cached for 5 minutes, no API key needed).
+
+**Why:** Free tier is sufficient (30 calls/minute, we need 1 every 5 minutes). No API key means no registration. Cached responses reduce API calls to near-zero.
+
+**Rake cap math:** At 3%, the cap binds at $66.67 pot size. For 0.5/1 blinds that's ~67 BB; for 5/10 blinds it's ~6.7 BB (cap almost always applies at higher stakes).
+
+---
+
+### 4. USDT withdrawal fee — **Resolved: 1.00 USDT**
+
+**Decision:** 1.00 USDT withdrawal fee (covers Polygon/Ethereum gas, configurable).
+
+**Why:** USDT on Polygon costs ~$0.01-0.10 in gas. $1.00 fee covers spikes and provides margin. Configurable in case fees change.
+
+---
+
+## Builder Check Summary
+
+**Sections clear enough to build from:**
+- Intent / Goals / Non-Goals / Anti-Goals
+- Approaches Considered (A/B/C) + Recommended (B)
+- Core Architecture — player accounts, wallet integration, poker logic, real-time sessions, monetization
+- User Experience flows (signup, deposit, play, withdrawal)
+- What's Left to the Builder — 9 items explicitly delegated
+- Next Steps — clear 6-step path to launch
+
+**Gaps resolved:**
+1. ✅ USDC vs USDT → USDT only for MVP
+2. ✅ Commit-reveal vs HMAC → HMAC-seed deterministic shuffle
+3. ✅ Rake cap currency → CoinGecko API, cap at $66.67 pot
+4. ✅ USDT withdrawal fee → 1.00 USDT
+
+**Tor integration added:**
+- Tor-only hidden service (no clearnet domain)
+- 60-second action timers (latency-tolerant)
+- Self-hosted Bitcoin node + BTCPay on same server (localhost access)
+- Reconnection handling for Tor drops
+
+---
+
+---
+
 ## Open Questions (Non-Blocking)
 
 These can be answered during implementation:
 
-1. **Domain name?** — poker.phil.com, cryptopoker.com, or something else?
-2. **BTCPay Server** — self-host on Phil's server, or use BTCPay Server Cloud?
+1. **Domain name?** — Tor-only (.onion address), but what's the hidden service name? (e.g., `cryptopoker.onion`, `poker.onion`)
+2. **BTCPay Server** — self-host on Phil's server (recommended), or BTCPay Server Cloud?
 3. **Initial stakes** — what blind levels? (0.5/1, 1/2, 2/4, 5/10?)
 4. **Hand speed** — auto-muck, show one card, or show all at showdown?
 5. **Player stats** — show VPIP, PFR, AF in player profile? (nice-to-have)
+6. **Tor Browser compatibility** — any features that break in Tor Browser? (JavaScript strictness, cookie handling)
 
 ---
 
