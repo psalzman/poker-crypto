@@ -334,7 +334,7 @@ git commit -m "Task 3: Poker deck (HMAC-seed shuffle)"
 - Consumes: Deck format from `server/poker/deck.js` (e.g., `['Ah', 'Kh', 'Qh', 'Jh', 'Th', '2c', '3d']`)
 - Produces: `evaluateHand(cards)` → `{ rank: 'flush', cards: ['Ah', 'Kh', 'Qh', 'Jh', 'Th'], value: 8 }`
 
-- [ ] **Step 1: Write failing test — royal flush beats straight flush**
+- [x] **Step 1: Write failing test — royal flush beats straight flush**
 
 ```javascript
 test('royal flush beats straight flush', () => {
@@ -344,7 +344,7 @@ test('royal flush beats straight flush', () => {
 })
 ```
 
-- [ ] **Step 2: Write failing test — four of a kind beats flush**
+- [x] **Step 2: Write failing test — four of a kind beats flush**
 
 ```javascript
 test('four of a kind beats flush', () => {
@@ -354,18 +354,18 @@ test('four of a kind beats flush', () => {
 })
 ```
 
-- [ ] **Step 3: Implement evaluateHand(cards) in server/poker/hand-evaluator.js**
+- [x] **Step 3: Implement evaluateHand(cards) in server/poker/hand-evaluator.js**
 
 Find best 5-card combination from 7 cards. Return hand rank (royal flush, straight flush, four of a kind, full house, flush, straight, three of a kind, two pair, one pair, high card) + value (for comparison).
 
-- [ ] **Step 4: Run tests to verify they pass**
+- [x] **Step 4: Run tests to verify they pass**
 
 ```bash
 npm test tests/poker/hand-evaluator.test.js
 # Expected: PASS
 ```
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add server/poker/hand-evaluator.js tests/poker/hand-evaluator.test.js
