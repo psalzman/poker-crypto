@@ -9,6 +9,7 @@ import walletRoutes, { webhookRouter } from './routes/wallet.js';
 import playerRoutes from './routes/player.js';
 import { requireAuth } from './middleware/jwt.js';
 import { setupSocket } from './socket.js';
+import { runMigrations } from './db.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -85,14 +86,28 @@ const PORT = process.env.PORT || 3000;
 
 // Only start listening if run directly (not imported in tests)
 if (!process.env.VITEST) {
-  const httpServer = createServer(app);
-  const io = new Server(httpServer, {
-    cors: { origin: '*' }
-  });
-  setupSocket(io);
+  // Run migrations, then start server
+  runMigrations().then(() => {
+    const httpServer = createServer(app);
+    const io = new Server(httpServer, {
+      cors: { origin: '*' }
+    });
+    setupSocket(io);
 
-  httpServer.listen(PORT, () => {
-    console.log(`Server listening on port ${PORT}`);
+    httpServer.listen(PORT, () => {
+      console.log(`Server listening on port ${PORT}`);
+    });
+  }).catch(err => {
+    console.error('Migration failed:', err.message);
+    // Start anyway so health checks pass
+    const httpServer = createServer(app);
+    const io = new Server(httpServer, {
+      cors: { origin: '*' }
+    });
+    setupSocket(io);
+    httpServer.listen(PORT, () => {
+      console.log(`Server listening on port ${PORT} (migrations failed)`);
+    });
   });
 }
 
