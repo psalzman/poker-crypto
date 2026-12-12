@@ -112,6 +112,7 @@ services:
       - BTCPAY_NETWORK=regtest
       - BTCPAY_POSTGRES=User ID=poker;Password=***;Host=postgres;Port=5432;Database=btcpay;
       - BTCPAY_BITCOIND=bitcoind:8332
+      - BTCPAY_NBEXPLORER_SERVER=http://nbxplorer:24446
     volumes:
       - btcpay_data:/data
     depends_on:
