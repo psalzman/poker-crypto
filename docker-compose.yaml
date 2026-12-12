@@ -75,6 +75,34 @@ services:
       retries: 10
       start_period: 60s
 
+  nbxplorer:
+    image: nicolasdorier/nbxplorer:2.4.10
+    restart: unless-stopped
+    ports:
+      - "24446:24446"
+    environment:
+      - NBXPLORER_NETWORK=regtest
+      - NBXPLORER_BIND=0.0.0.0:24446
+      - NBXPLORER_RPCUSER=poker
+      - NBXPLORER_RPCPASSWORD=***
+      - NBXPLORER_RPCPORT=8332
+      - NBXPLORER_HOST=bitcoind
+      - NBXPLORER_POSTGRES=User ID=poker;Password=***;Host=postgres;Port=5432;Database=nbxplorer;
+      - NBXPLORER_DISABLEXPOSEDDOMAIN=true
+    volumes:
+      - nbxplorer_data:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      bitcoind:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:24446 || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
   btcpay:
     image: btcpayserver/btcpayserver:2.5.0
     restart: unless-stopped
@@ -90,6 +118,8 @@ services:
       postgres:
         condition: service_healthy
       bitcoind:
+        condition: service_started
+      nbxplorer:
         condition: service_started
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:49392 || exit 1"]
@@ -114,3 +144,4 @@ volumes:
   bitcoin_data:
   btcpay_data:
   tor_data:
+  nbxplorer_data:
