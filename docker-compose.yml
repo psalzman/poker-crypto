@@ -1,0 +1,83 @@
+services:
+  node:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - DATABASE_URL=postgresql://poker:***@postgres:5432/poker
+      - REDIS_URL=redis://redis:6379
+      - PORT=3000
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./server:/app/server
+      - ./db:/app/db
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_USER=poker
+      - POSTGRES_PASSWORD=***
+      - POSTGRES_DB=poker
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/migrations:/docker-entrypoint-initdb.d
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U poker"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  bitcoind:
+    image: ruimarinho/bitcoin-core:27
+    volumes:
+      - bitcoin_data:/data
+    ports:
+      - "8333:8333"
+    command: >
+      -regtest
+      -rpcuser=poker
+      -rpcpassword=***
+      -rpcallowip=0.0.0.0/0
+      -server
+      -txindex
+
+  btcpay:
+    image: btcpayserver/btcpayserver:latest
+    ports:
+      - "49392:49392"
+    environment:
+      - BTCPAY_NETWORK=regtest
+      - BTCPAY_POSTGRES=User ID=poker;Password=***;Host=postgres;Port=5432;Database=btcpay;
+      - BTCPAY_BITCOIND=bitcoind:8332
+    depends_on:
+      - postgres
+      - bitcoind
+
+  tor:
+    image: dock...und/tor
+    volumes:
+      - ./torrc:/etc/tor/torrc
+      - tor_data:/var/lib/tor
+    depends_on:
+      - node
+
+volumes:
+  postgres_data:
+  bitcoin_data:
+  tor_data:
