@@ -213,10 +213,29 @@ Build an online poker platform where players bet real money using Bitcoin and ot
 ### Signup Flow
 
 1. Player lands on homepage → sees "Sign Up" button
-2. Enter email + password → account created
-3. Optional: connect wallet (MetaMask, Phantom) to import address
-4. Default: platform generates wallet address for them
-5. Player lands in lobby (list of open tables)
+2. Enter **username** + password → account created
+3. Optional: provide email (for hand history notifications, password reset)
+4. Optional: upload GPG public key (for GPG key login)
+5. Default: platform generates wallet address for them
+6. Player lands in lobby (list of open tables)
+
+### Login Flow
+
+**Standard login (username + password):**
+1. Enter username + password
+2. Platform validates, returns JWT token
+3. Player logged in
+
+**GPG key login (optional):**
+1. Click "Login with GPG" button
+2. Platform generates challenge (random string + timestamp)
+3. Player signs challenge with GPG private key
+4. Platform verifies signature against stored GPG public key
+5. If valid, player logged in (no password needed)
+
+**Password reset:**
+- If email provided: reset link sent to email
+- If no email: support provides manual reset via .onion contact
 
 ### Deposit Flow
 
@@ -321,6 +340,22 @@ Build an online poker platform where players bet real money using Bitcoin and ot
 
 ---
 
+### 5. Username + password vs email — **Resolved: Username primary, email optional**
+
+**Decision:** Username + password is the primary login. Email is optional (for notifications, password reset). GPG key login is optional (for players who want key-based auth).
+
+**Why:** Tor users value privacy and minimal data collection. Username is enough. Email is nice-to-have but not required. GPG login appeals to privacy-focused players who already use GPG.
+
+---
+
+### 6. GPG key login — **Resolved: Optional challenge-response**
+
+**Decision:** Players can upload GPG public key at signup or in profile. Login with GPG: platform generates challenge (random string + timestamp), player signs with private key, platform verifies signature.
+
+**Why:** Challenge-response is standard GPG auth (like SSH keys). No password needed. Works well for Tor users who already manage GPG keys.
+
+---
+
 ## Builder Check Summary
 
 **Sections clear enough to build from:**
@@ -336,6 +371,8 @@ Build an online poker platform where players bet real money using Bitcoin and ot
 2. ✅ Commit-reveal vs HMAC → HMAC-seed deterministic shuffle
 3. ✅ Rake cap currency → CoinGecko API, cap at $66.67 pot
 4. ✅ USDT withdrawal fee → 1.00 USDT
+5. ✅ Username vs email → Username primary, email optional
+6. ✅ GPG key login → Optional challenge-response auth
 
 **Tor integration added:**
 - Tor-only hidden service (no clearnet domain)
