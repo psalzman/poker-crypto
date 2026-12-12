@@ -1,0 +1,520 @@
+/* client/src/App.css */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #1a1a2e;
+  color: #eaeaea;
+  min-height: 100vh;
+}
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.app-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1.5rem;
+  background: #16213e;
+  border-bottom: 1px solid #0f3460;
+}
+
+.nav-brand {
+  font-size: 1.25rem;
+  font-weight: bold;
+  color: #e94560;
+  text-decoration: none;
+}
+
+.nav-links {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.nav-links a {
+  color: #a8b2d1;
+  text-decoration: none;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  transition: color 0.2s;
+}
+
+.nav-links a:hover {
+  color: #e94560;
+}
+
+.nav-player {
+  color: #64ffda;
+  font-weight: 600;
+}
+
+.app-main {
+  flex: 1;
+  padding: 1.5rem;
+}
+
+/* Auth Form */
+.auth-form {
+  max-width: 360px;
+  margin: 3rem auto;
+  padding: 2rem;
+  background: #16213e;
+  border-radius: 8px;
+  border: 1px solid #0f3460;
+}
+
+.auth-form h2 {
+  margin-bottom: 1rem;
+  color: #e94560;
+}
+
+.auth-form form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.auth-form input {
+  padding: 0.6rem;
+  border: 1px solid #0f3460;
+  border-radius: 4px;
+  background: #1a1a2e;
+  color: #eaeaea;
+  font-size: 1rem;
+}
+
+.auth-form input:focus {
+  outline: none;
+  border-color: #e94560;
+}
+
+.auth-form button[type="submit"] {
+  padding: 0.6rem;
+  background: #e94560;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.auth-form button[type="submit"]:hover {
+  background: #d63851;
+}
+
+.link-btn {
+  background: none;
+  border: none;
+  color: #e94560;
+  cursor: pointer;
+  font-size: inherit;
+  text-decoration: underline;
+}
+
+.error {
+  color: #ff6b6b;
+  font-size: 0.85rem;
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  font-size: 1.25rem;
+  color: #a8b2d1;
+}
+
+/* Lobby */
+.lobby {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.lobby h1 {
+  margin-bottom: 1.5rem;
+  color: #e94560;
+}
+
+.table-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.table-card {
+  padding: 1.25rem;
+  background: #16213e;
+  border: 1px solid #0f3460;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.table-card h3 {
+  color: #64ffda;
+}
+
+.table-card .stakes {
+  color: #a8b2d1;
+  font-size: 0.9rem;
+}
+
+.table-card .players-count {
+  color: #a8b2d1;
+}
+
+.sit-btn {
+  margin-top: auto;
+  padding: 0.5rem 1rem;
+  background: #e94560;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  transition: background 0.2s;
+}
+
+.sit-btn:hover {
+  background: #d63851;
+}
+
+/* Poker Table */
+.poker-table {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.table-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+  background: #16213e;
+  border-radius: 8px;
+  border: 1px solid #0f3460;
+}
+
+.pot-display {
+  font-size: 1.25rem;
+  font-weight: bold;
+  color: #64ffda;
+}
+
+.community-cards {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+  margin: 1.5rem 0;
+}
+
+.card {
+  width: 50px;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  color: #1a1a2e;
+  border-radius: 6px;
+  font-size: 1.1rem;
+  font-weight: bold;
+  border: 2px solid #0f3460;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.card.hidden {
+  background: #0f3460;
+  color: transparent;
+}
+
+.card.red {
+  color: #e94560;
+}
+
+.seats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+/* Player Seat */
+.player-seat {
+  padding: 0.75rem;
+  background: #16213e;
+  border: 1px solid #0f3460;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  position: relative;
+  min-height: 100px;
+}
+
+.player-seat.active {
+  border-color: #64ffda;
+  box-shadow: 0 0 8px rgba(100, 255, 218, 0.3);
+}
+
+.player-seat.folded {
+  opacity: 0.5;
+}
+
+.player-seat.all-in {
+  border-color: #e94560;
+}
+
+.seat-name {
+  font-weight: 600;
+  color: #eaeaea;
+  font-size: 0.9rem;
+}
+
+.seat-stack {
+  color: #64ffda;
+  font-size: 0.85rem;
+}
+
+.seat-cards {
+  display: flex;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+}
+
+.seat-cards .card {
+  width: 32px;
+  height: 46px;
+  font-size: 0.8rem;
+}
+
+.seat-timer {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #e94560;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.7rem;
+  font-weight: bold;
+}
+
+.seat-status {
+  font-size: 0.75rem;
+  color: #a8b2d1;
+  text-transform: uppercase;
+}
+
+/* Betting Controls */
+.betting-controls {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 1rem;
+  background: #16213e;
+  border-radius: 8px;
+  border: 1px solid #0f3460;
+  flex-wrap: wrap;
+}
+
+.betting-controls button {
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition: opacity 0.2s;
+}
+
+.betting-controls button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-fold {
+  background: #ff6b6b;
+  color: white;
+}
+
+.btn-check {
+  background: #4ecdc4;
+  color: #1a1a2e;
+}
+
+.btn-call {
+  background: #64ffda;
+  color: #1a1a2e;
+}
+
+.btn-raise {
+  background: #e94560;
+  color: white;
+}
+
+.btn-allin {
+  background: #ffd93d;
+  color: #1a1a2e;
+}
+
+.raise-slider {
+  flex: 1;
+  min-width: 120px;
+}
+
+.raise-slider input[type="range"] {
+  width: 100%;
+}
+
+.raise-amount {
+  color: #a8b2d1;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+/* Wallet Panel */
+.wallet-panel {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.wallet-panel h1 {
+  color: #e94560;
+  margin-bottom: 1rem;
+}
+
+.wallet-balances {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.balance-card {
+  flex: 1;
+  padding: 1rem;
+  background: #16213e;
+  border: 1px solid #0f3460;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.balance-card .label {
+  color: #a8b2d1;
+  font-size: 0.85rem;
+  margin-bottom: 0.25rem;
+}
+
+.balance-card .amount {
+  color: #64ffda;
+  font-size: 1.25rem;
+  font-weight: bold;
+}
+
+.wallet-form {
+  padding: 1.25rem;
+  background: #16213e;
+  border: 1px solid #0f3460;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+}
+
+.wallet-form h3 {
+  margin-bottom: 0.75rem;
+  color: #64ffda;
+}
+
+.wallet-form form {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.wallet-form select,
+.wallet-form input {
+  padding: 0.5rem;
+  border: 1px solid #0f3460;
+  border-radius: 4px;
+  background: #1a1a2e;
+  color: #eaeaea;
+}
+
+.wallet-form button {
+  padding: 0.5rem 1rem;
+  background: #e94560;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+/* Hand History */
+.hand-history {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.hand-history h1 {
+  color: #e94560;
+  margin-bottom: 1rem;
+}
+
+.hand-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.hand-item {
+  padding: 0.75rem;
+  background: #16213e;
+  border: 1px solid #0f3460;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.hand-item:hover {
+  border-color: #e94560;
+}
+
+.hand-item.active {
+  border-color: #64ffda;
+}
+
+.hand-detail {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: #16213e;
+  border: 1px solid #64ffda;
+  border-radius: 8px;
+}
+
+.verify-btn {
+  margin-top: 0.75rem;
+  padding: 0.5rem 1rem;
+  background: #64ffda;
+  color: #1a1a2e;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: 600;
+}
