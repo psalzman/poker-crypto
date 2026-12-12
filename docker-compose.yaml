@@ -95,6 +95,7 @@ services:
       - NBXPLORER_BTCNODEENDPOINT=bitcoind:18444
       - NBXPLORER_POSTGRES=User ID=poker;Password=***;Host=postgres;Port=5432;Database=nbxplorer;
       - NBXPLORER_DISABLEXPOSEDDOMAIN=true
+      - NBXPLORER_NOAUTH=1
     volumes:
       - nbxplorer_data:/data
     depends_on:
@@ -116,6 +117,8 @@ services:
       - "49392:49392"
     environment:
       - BTCPAY_NETWORK=regtest
+      - BTCPAY_BIND=0.0.0.0
+      - BTCPAY_PORT=49392
       - BTCPAY_POSTGRES=User ID=poker;Password=***;Host=postgres;Port=5432;Database=btcpay;
       - BTCPAY_BTCRPCURL=http://bitcoind:18443/
       - BTCPAY_BTCRPCUSER=poker
