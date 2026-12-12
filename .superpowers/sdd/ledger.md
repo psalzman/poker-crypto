@@ -29,7 +29,7 @@
 
 ## Task 10: Hand History + Verification Page
 - Status: COMPLETE
-- Commit: pending
+- Commit: 55e4e41
 - Started: 2026-12-12
 - Files: server/routes/player.js, client/src/components/HandHistory.jsx,
   db/migrations/002-hand-history.sql, server/poker/game-engine.js,
