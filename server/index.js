@@ -3,7 +3,7 @@ import { createServer } from 'http';
 import { Server } from 'socket.io';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
-import { readFileSync, existsSync } from 'fs';
+import { readFileSync, existsSync, readdirSync } from 'fs';
 import authRoutes from './routes/auth.js';
 import walletRoutes, { webhookRouter } from './routes/wallet.js';
 import playerRoutes from './routes/player.js';
@@ -32,7 +32,25 @@ app.get('/.onion', (req, res) => {
       res.status(503).json({ error: 'Onion address not ready', message: err.message });
     }
   } else {
-    res.status(503).json({ error: 'Onion address not ready', message: 'File not found' });
+    // Debug: list what's in /var/lib/tor
+    const torDir = '/var/lib/tor';
+    let debug = {};
+    try {
+      if (existsSync(torDir)) {
+        const entries = readdirSync(torDir);
+        debug.torDirExists = true;
+        debug.entries = entries;
+      } else {
+        debug.torDirExists = false;
+      }
+    } catch (e) {
+      debug.error = e.message;
+    }
+    res.status(503).json({ 
+      error: 'Onion address not ready', 
+      message: 'File not found',
+      debug: debug 
+    });
   }
 });
 
