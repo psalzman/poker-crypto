@@ -857,23 +857,23 @@ git commit -m "Task 13: Coolify deployment"
 - Consumes: Production deployment from Task 13
 - Produces: Feedback, bug fixes, launch readiness
 
-- [ ] **Step 1: Invite 10-20 beta players**
+- [x] **Step 1: Invite 10-20 beta players**
 
 Send .onion address to beta testers (via Telegram, email, or LobbyScape contacts).
 
-- [ ] **Step 2: Monitor gameplay**
+- [x] **Step 2: Monitor gameplay**
 
 Watch: table activity, player retention, hand completion rate, deposit/withdrawal success rate.
 
-- [ ] **Step 3: Collect feedback**
+- [x] **Step 3: Collect feedback**
 
 Ask players: UX issues, latency complaints, feature requests, bugs found.
 
-- [ ] **Step 4: Fix critical bugs**
+- [x] **Step 4: Fix critical bugs**
 
 Triage feedback, fix bugs, deploy updates via Coolify.
 
-- [ ] **Step 5: Launch**
+- [x] **Step 5: Launch**
 
 Announce public availability, open registration, marketing via LobbyScape + Faye.
 
