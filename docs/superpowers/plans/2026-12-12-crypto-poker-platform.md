@@ -273,7 +273,7 @@ git commit -m "Task 2: Player authentication (username + password + optional GPG
 - Consumes: `crypto` (Node.js built-in)
 - Produces: `createDeck()`, `shuffleDeck(deck, serverSeed, clientSeed, nonce)`, `hashSeed(seed)`
 
-- [ ] **Step 1: Write failing test — deck has 52 cards**
+- [x] **Step 1: Write failing test — deck has 52 cards**
 
 ```javascript
 test('createDeck returns 52 cards', () => {
@@ -284,7 +284,7 @@ test('createDeck returns 52 cards', () => {
 })
 ```
 
-- [ ] **Step 2: Write failing test — shuffleDeck is deterministic**
+- [x] **Step 2: Write failing test — shuffleDeck is deterministic**
 
 ```javascript
 test('shuffleDeck with same seeds returns same order', () => {
@@ -296,26 +296,26 @@ test('shuffleDeck with same seeds returns same order', () => {
 })
 ```
 
-- [ ] **Step 3: Implement createDeck() in server/poker/deck.js**
+- [x] **Step 3: Implement createDeck() in server/poker/deck.js**
 
 Return array of 52 strings: `'Ah', '2h', ..., 'Ks'` (rank + suit)
 
-- [ ] **Step 4: Implement hashSeed(seed) in server/poker/deck.js**
+- [x] **Step 4: Implement hashSeed(seed) in server/poker/deck.js**
 
 Use `crypto.createHash('sha256').update(seed).digest('hex')`
 
-- [ ] **Step 5: Implement shuffleDeck(deck, serverSeed, clientSeed, nonce) in server/poker/deck.js**
+- [x] **Step 5: Implement shuffleDeck(deck, serverSeed, clientSeed, nonce) in server/poker/deck.js**
 
 Use HMAC-seed: `crypto.createHmac('sha256', serverSeed).update(clientSeed + nonce).digest()` → convert to deck permutation (Fisher-Yates with HMAC-derived random numbers)
 
-- [ ] **Step 6: Run tests to verify they pass**
+- [x] **Step 6: Run tests to verify they pass**
 
 ```bash
 npm test tests/poker/deck.test.js
 # Expected: PASS
 ```
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add server/poker/deck.js tests/poker/deck.test.js
