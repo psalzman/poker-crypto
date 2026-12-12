@@ -3,6 +3,7 @@ import { createServer } from 'http';
 import { Server } from 'socket.io';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
+import { readFileSync, existsSync } from 'fs';
 import authRoutes from './routes/auth.js';
 import walletRoutes, { webhookRouter } from './routes/wallet.js';
 import playerRoutes from './routes/player.js';
@@ -17,6 +18,22 @@ app.use(express.json());
 
 app.get('/health', (req, res) => {
   res.json({ status: 'ok' });
+});
+
+// Tor .onion address endpoint
+app.get('/.onion', (req, res) => {
+  const hostnamePath = '/var/lib/tor/hidden_service/hostname';
+  
+  if (existsSync(hostnamePath)) {
+    try {
+      const hostname = readFileSync(hostnamePath, 'utf8').trim();
+      res.json({ onion: hostname });
+    } catch (err) {
+      res.status(503).json({ error: 'Onion address not ready', message: err.message });
+    }
+  } else {
+    res.status(503).json({ error: 'Onion address not ready', message: 'File not found' });
+  }
 });
 
 // Mount auth routes
